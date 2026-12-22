@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Position trainer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Positions"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#4fd6c4"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f8f82">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1514);--ink:light-dark(#10201e,#e9f2f0);--soft:light-dark(#53655f,#a3b5b0);--teal:light-dark(#4fd6c4,#1f8f82);--tink:light-dark(#06312c,#eafffb);--pane:light-dark(#eef7f5,#17211f);--line:light-dark(#c9d8d4,#2f3f3b);--bid:light-dark(#0b7a34,#62d58b);--ask:light-dark(#a3182c,#ff8c9a);--sun:light-dark(#ffe45c,#ffe45c);--good:light-dark(#0b7a34,#62d58b);--bad:light-dark(#b3202f,#ff8c9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+header{background:var(--teal);color:var(--tink);padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,calc(50vw - 520px)) 12px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
+main{max-width:1040px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+h2{font-size:18px;margin:0 0 8px;line-height:1.25}
+p{margin:0 0 10px;max-width:68ch}
+#story{font-size:20px;line-height:1.4;margin:0}
+#story b{white-space:nowrap}
+select,button,input{font:inherit;color:inherit}
+select{min-height:44px;border:1px solid var(--tink);background:transparent;border-radius:6px;padding:0 8px;max-width:100%}
+select option{background:var(--bg);color:var(--ink)}
+button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button.go{background:var(--sun);color:#10201e;border-color:#10201e;font-weight:700;min-height:50px;padding:0 26px}
+:focus-visible{outline:3px solid light-dark(#0b57d0,#8ab4ff);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:500;color:var(--soft);text-align:right;padding:4px 6px;font-size:13px}
+td{text-align:right;padding:6px;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+#screen td:first-child{background:var(--teal);color:var(--tink);font-weight:600}
+.b{color:var(--bid)}.a{color:var(--ask)}
+#screen .b,#screen .a{font-weight:600}
+#screen tr.gap td{height:8px;padding:0;background:var(--bg);border:0}
+.leg{display:grid;grid-template-columns:4.2em 48px minmax(3.4em,5em) 48px;gap:8px;align-items:center;margin-bottom:6px}
+.leg button{padding:0;font-size:22px;font-weight:600}.leg output{text-align:center;font-weight:700;font-size:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#price{width:7em;min-height:44px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);padding:0 10px;font-size:18px;font-weight:600}
+#out:focus{outline:0}
+#out{background:var(--pane);margin:0 -16px;padding:18px 16px}
+.verdict{font-size:22px;font-weight:700;line-height:1.25;margin-bottom:8px}
+.ok{color:var(--good)}.no{color:var(--bad)}
+ul{margin:0 0 12px;padding-left:20px}li{margin-bottom:4px}
+.sum{font-size:18px;line-height:1.6;margin:0 0 14px;padding:0;list-style:none}
+.sum li:last-child{font-weight:700}
+.small{font-size:14px;color:var(--soft)}
+.sec{margin-top:18px}
+#res td:first-child{white-space:normal}
+#res tr.me td{font-weight:700;background:light-dark(#fff3a8,#4a4310)}
+@media(min-width:820px){#work{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:start}#story{font-size:22px}#out{margin:0;border-radius:8px;padding:22px}}
+@media(max-width:600px){table{font-size:14px}td{padding:6px 4px}th{padding:4px}}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Position trainer</h1><label><select id="lvl" aria-label="What to practise"></select></label></header>
+<main>
+<section id="ask"><p class="small" id="count"></p><p id="story"></p></section>
+<section id="work">
+<div><div class="scroll"><table id="screen"></table></div><p class="small" style="margin-top:8px">Invented prices. Legs as on the screen, spreads and flies in bp. All lots are real, nothing implied.</p></div>
+<form id="form"></form>
+</section>
+<section id="out" hidden tabindex="-1"></section>
+<section id="log"></section>
+</main>
+<script>
+{
+/* ---------- engine: prices are whole half bp steps, so there is no rounding ---------- */
+const M=['MAR7','JUN7','SEP7','DEC7','MAR8','JUN8','SEP8','DEC8','MAR9'];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[rnd(0,a.length-1)];
+const num=(x,d=0)=>{const n=Math.abs(x).toFixed(d).split('.');return n[0].replace(/\B(?=(\d{3})+$)/g,'.')+(n[1]?','+n[1]:'')};
+const bp=u=>{const x=u/2;return(x<0?'−':'')+(Number.isInteger(x)?num(x):num(x,1)).replace(/\./g,'')};
+const px=u=>(u/200).toFixed(3),eu=x=>(x<0?'−':'')+'€'+(Number.isInteger(x)?num(x):num(x,2)),sg=n=>n>0?'+'+n:n<0?'−'+-n:'0';
+const nm=c=>c.map(x=>M[x[0]]).join('/');
+const LEG=i=>[[i,1]],SP=(i,j)=>[[i,1],[j,-1]],FLY=(i,j,k)=>[[i,1],[j,-2],[k,1]];
+function book(fv,deep){let b=Math.floor(fv+1e-9),r=Math.min(.97,Math.max(.03,fv-b));const t=Math.round(deep*(.5+Math.random()*1.6));return{bid:b,ask:b+1,qb:Math.max(5,Math.round(t*r)),qa:Math.max(5,Math.round(t*(1-r)))}}
+function makeScreen(){const fv=[rnd(19340,19440)+Math.random()];let s=rnd(-18,10);for(let i=1;i<M.length;i++){s+=rnd(-7,7)*.9;s=Math.max(-24,Math.min(24,s));fv.push(fv[i-1]+s+Math.random())}
+ const memo={};return{fv,row(c){const k=JSON.stringify(c);return memo[k]??=book(c.reduce((t,[i,w])=>t+w*fv[i],0),c.length==1?9000:c.length==2?22000:3000)}}}
+const trade=(c,n,p)=>({c,n,p});
+const pos=ts=>{const o={};for(const t of ts)for(const[i,w]of t.c)o[i]=(o[i]||0)+w*t.n;for(const k in o)if(!o[k])delete o[k];return o};
+function shape(o){const k=Object.keys(o).map(Number).sort((a,b)=>a-b),v=k.map(i=>o[i]);
+ if(!k.length)return{t:'flat',u:0,c:[]};if(k.length==1)return{t:'leg',u:v[0],c:LEG(k[0])};
+ if(k.length==2&&v[0]==-v[1])return{t:(k[1]-k[0])*3+' month',u:v[0],c:SP(k[0],k[1])};
+ if(k.length==3&&v[0]==v[2]&&v[1]==-2*v[0]&&k[1]-k[0]==k[2]-k[1])return{t:'fly',u:v[0],c:FLY(...k)};return{t:'other',u:v[0],c:[]}}
+const cost=ts=>ts.reduce((t,x)=>t+x.n*x.p,0);
+function result(ts){const o=pos(ts),s=shape(o);return{o,...s,p:s.u?cost(ts)/s.u:null}}
+/* cash if the shape is closed right away in its own row */
+function once(S,r){if(!r.u)return null;const w=S.row(r.c);return(r.u>0?w.bid-r.p:r.p-w.ask)*Math.abs(r.u)*12.5}
+const near=(S,c,n)=>{const w=S.row(c);return n>0?w.bid:w.ask},far=(S,c,n)=>{const w=S.row(c);return n>0?w.ask:w.bid};
+const rest=(S,c,n)=>trade(c,n,near(S,c,n)),hit=(S,c,n)=>trade(c,n,far(S,c,n));
+const ls=n=>n>0?'long':'short',bs=n=>n>0?'buy':'sell',P=(c,p)=>c.length==1?px(p):bp(p);
+const say=t=>`<b>${ls(t.n)} ${Math.abs(t.n)} ${nm(t.c)} at ${P(t.c,t.p)}</b>`,act=(c,n)=>`<b>${bs(n)} ${Math.abs(n)} ${nm(c)}</b>`;
+const side=n=>n>0?'bid':'ask',opp=n=>n>0?'ask':'bid';
+
+const KIND={
+roll:{name:'a leg into a spread',page:'page 5'},pick:{name:'above or below',page:'pages 4 and 5'},trap:{name:'moving a leg against hedging it',page:'page 2'},left:{name:'the forgotten order',page:'page 8'},
+same:{name:'3 month into a same size fly',page:'page 6'},half:{name:'3 month into a half size fly',page:'pages 2 and 6'},old:{name:'the old exit after a new shape',page:'page 6'},
+six:{name:'6 month into a 3 month',page:'page 2'},chain:{name:'6 month to 3 month to fly',page:'pages 2 and 6'},nine:{name:'9 month into a 3 month',page:'pages 2 and 7'},year:{name:'cutting a 12 month',page:'page 7'}};
+const LEVEL=[{n:'Week 1: a leg',k:['roll','pick','trap','left'],s:60},{n:'Week 2: into a fly',k:['same','half','old'],s:60},{n:'Week 3: 6 month',k:['six','chain'],s:60},{n:'Week 4: 9 and 12 month',k:['nine','year'],s:60},{n:'Weeks 5 and 6: mixed',k:Object.keys(KIND),s:30},{n:'Weeks 7 and 8: mixed, faster',k:Object.keys(KIND),s:20}];
+
+function make(kind,S=makeScreen(),f={}){
+ const s=f.s??one([1,-1]),N=f.N??one([10,20,30,40,50]),n=s*N,q={kind,S,n,price:true,ways:[],step:N};
+ const base=(c)=>rest(S,c,n);
+ if(kind=='pick'){
+  for(let z=0;z<400;z++){const S2=z||!f.fix?makeScreen():S,i=f.i??rnd(1,7),w=j=>{const r=S2.row(LEG(j));return n>0?{a:r.qa,o:r.qb}:{a:r.qb,o:r.qa}},A=w(i-1),B=w(i+1),ra=A.o/A.a,rb=B.o/B.a;
+   if(!((ra>4*rb&&A.a<B.a)||(rb>4*ra&&B.a<A.a)))continue;
+   q.S=S2;q.i=i;const st=rest(S2,LEG(i),n),R=j=>[st,rest(S2,LEG(j),-n)],oa=once(S2,result(R(i-1))),ob=once(S2,result(R(i+1)));
+   q.start=[st];q.fast=ra>rb?'above':'below';q.pay=oa>ob?'above':ob>oa?'below':'same';
+   q.story=`You are ${say(st)}. The exit does not come, so you want to roll. You can ${bs(-n)} ${N} ${M[i-1]} (above) or ${bs(-n)} ${N} ${M[i+1]} (below), resting at the ${side(-n)}.`;
+   q.legs=[i-1,i,i+1];q.rows=[SP(i-1,i),SP(i,i+1)];q.ways=legWays(S2,i,n);q.own=S2.row(LEG(i));return q}
+  return make('pick')}
+ if(['roll','trap','left'].includes(kind)){
+  const i=f.i??rnd(1,7),d=f.d??one([1,-1]),j=i+d,st=base(LEG(i));q.start=[st];q.legs=[i-1,i,i+1];q.rows=[SP(i-1,i),SP(i,i+1)];
+  if(kind=='roll'){const t=rest(S,LEG(j),-n);q.add=[t];q.ways=legWays(S,i,n);q.me=nm(t.c);q.story=`You are ${say(st)}. You rest an order to ${act(LEG(j),-n)} at its ${side(-n)}, and it fills. What do you hold now?`}
+  if(kind=='trap'){const k=Math.max(i,j),c=SP(k-1,k),m=(k-1==i?-n:n),t=hit(S,c,m);q.add=[t];q.price=false;q.story=`You are ${say(st)}. You ${act(c,m)} at the ${opp(m)}, and it fills. What do you hold now?`;
+   q.note=`You traded the spread, not the leg. ${M[i]} is gone and you are ${ls(n)} ${N} ${M[j]}: the same direction in another month. To take the direction out you ${bs(-n)} ${M[j]} alone.`}
+  if(kind=='left'){const t=rest(S,LEG(j),-n);q.add=[trade(LEG(i),-n,st.p),t];q.price=false;q.story=`You are ${say(st)}, with a hammer on it. An order to ${act(LEG(j),-n)} rests at its ${side(-n)}. The hammer fires at your own price. You forget the ${M[j]} order, and later it fills. What do you hold?`;
+   q.note=`A single leg with nothing against it: ${eu(N*25)} for every bp. After a hammer fires, pull the other order at once.`}
+ }
+ if(['same','half','old'].includes(kind)){
+  const N2=f.N??one([20,40,60]),m=s*N2,i=f.i??rnd(1,6),d=f.d??one([1,-1]),st=rest(S,SP(i,i+1),m);q.n=m;q.step=N2/2;q.start=[st];q.legs=[i-1,i,i+1,i+2];
+  q.rows=[SP(i-1,i),SP(i,i+1),SP(i+1,i+2),SP(i-1,i+1),SP(i,i+2)];
+  const three=d>0?SP(i+1,i+2):SP(i-1,i),six=d>0?SP(i,i+2):SP(i-1,i+1),t=kind=='same'?hit(S,three,-m):hit(S,six,-m/2);
+  q.add=[t];q.full=kind!='same'?pos([st,trade(six,-m,0)]):null;q.ways=flyWays(S,i,m,st);q.me=nm(t.c);q.sixP=kind=='half'?t.p:null;
+  q.story=`You are ${say(st)}. You ${act(t.c,t.n)} at the ${opp(t.n)}, and it fills. What do you hold now?`;
+  if(kind=='old'){q.add=[t,trade(SP(i,i+1),-m,near(S,SP(i,i+1),-m))];q.price=false;q.ways=[];q.full=null;q.story=`You are ${say(st)}, with an exit order resting: ${act(SP(i,i+1),-m)}. You ${act(t.c,t.n)} at the ${opp(t.n)}, which makes a fly. But the old exit still rests, and now it fills too. What do you hold?`;
+   q.note='A 6 month spread you never wanted. Pull the old exit first, then change the shape, then rest a new exit in the fly.'}
+ }
+ if(kind=='six'||kind=='chain'){
+  const N2=f.N??one([20,40,60]),m=s*N2,i=f.i??rnd(1,5),d=f.d??one([1,-1]),st=rest(S,SP(i,i+2),m);q.n=m;q.start=[st];q.step=kind=='six'?N2:N2/2;
+  const cut=c=>hit(S,c,-m),t=cut(d>0?SP(i,i+1):SP(i+1,i+2)),h=d>0?i+1:i;q.add=[t];q.legs=[i-1,i,i+1,i+2,i+3];q.rows=[SP(i-1,i),SP(i,i+1),SP(i+1,i+2),SP(i+2,i+3),SP(i-1,i+1),SP(i,i+2),SP(i+1,i+3)];
+  q.story=`You are ${say(st)}. You ${act(t.c,t.n)} at the ${opp(t.n)}, and it fills. `;
+  if(kind=='six'){q.story+='What do you hold now?';q.ways=cutWays(S,st,[SP(i,i+1),SP(i+1,i+2)]);q.me=nm(t.c)}
+  else{const e=f.e??one([1,-1]),c=e>0?SP(h,h+2):SP(h-1,h+1),u=hit(S,c,-m/2);q.add.push(u);q.story+=`Then you ${act(c,-m/2)} at the ${opp(-m)}. What do you hold at the end?`}
+ }
+ if(kind=='nine'||kind=='year'){
+  const L=kind=='nine'?3:4,i=f.i??rnd(0,4),st=base(SP(i,i+L)),opts=kind=='nine'?[SP(i,i+2),SP(i+1,i+3),SP(i,i+4)]:[SP(i,i+3),SP(i+1,i+4),SP(i,i+2),SP(i+2,i+4)],c=f.c!=null?opts[f.c]:one(opts),t=hit(S,c,-n);
+  q.start=[st];q.add=[t];q.legs=[0,1,2,3,4].map(x=>x+i);q.rows=[...[0,1,2,3].map(x=>SP(i+x,i+x+1)),SP(i,i+2),SP(i+1,i+3),SP(i+2,i+4),SP(i,i+3),SP(i+1,i+4),SP(i,i+4)];q.ways=cutWays(S,st,opts);q.me=nm(c);
+  q.story=`You are ${say(st)}. You ${act(c,-n)} at the ${opp(-n)}, and it fills. What do you hold now?`}
+ q.r=result([...q.start,...q.add]);return q}
+
+function way(S,ts,t,extra){const r=result(ts);return{you:nm(t.c),t:`${bs(t.n)} ${Math.abs(t.n)} ${nm(t.c)} at ${P(t.c,t.p)}`,hold:r.t=='flat'?'nothing, flat':`${ls(r.u)} ${Math.abs(r.u)} ${nm(r.c)}`,p:r.c.length>1?bp(r.p):'',once:once(S,r),...extra}}
+function legWays(S,i,n){const st=rest(S,LEG(i),n),ex=rest(S,LEG(i),-n),q=c=>{const w=S.row(c);return n>0?[w.qa,w.qb]:[w.qb,w.qa]},o=[{you:'exit',t:`exit: ${bs(-n)} ${Math.abs(n)} ${M[i]} at ${px(ex.p)}`,hold:'nothing, flat',p:'',once:Math.abs(n)*12.5,q:q(LEG(i))}];
+ for(const j of[i-1,i+1]){const t=rest(S,LEG(j),-n);o.push(way(S,[st,t],t,{q:q(LEG(j))}))}return o}
+function flyWays(S,i,m,st){return[[SP(i,i+2),-m/2],[SP(i+1,i+2),-m],[SP(i-1,i+1),-m/2],[SP(i-1,i),-m]].map(([c,n])=>{const t=hit(S,c,n);return way(S,[st,t],t)}).concat((()=>{const t=hit(S,st.c,-m);return[{you:'exit',t:`${bs(-m)} ${Math.abs(m)} ${nm(st.c)} at ${bp(t.p)}`,hold:'nothing, flat',p:'',once:cost([st,t])*-12.5}]})())}
+function cutWays(S,st,opts){return opts.map(c=>{const t=hit(S,c,-st.n);return way(S,[st,t],t)}).concat((()=>{const t=hit(S,st.c,-st.n);return[{you:'exit',t:`${bs(t.n)} ${Math.abs(t.n)} ${nm(t.c)} at ${bp(t.p)}`,hold:'nothing, flat',p:'',once:cost([st,t])*-12.5}]})())}
+
+/* the sum in bp, one step per line */
+function sumLines(q){const r=q.r,ts=[...q.start,...q.add].map(t=>({w:t.n/r.u,p:t.p})).sort((a,b)=>b.w-a.w),par=u=>u<0?`(${bp(u)})`:bp(u),L=[];
+ L.push((r.t=='fly'?'fly':'front − back')+' = '+ts.map((t,i)=>(t.w<0?(i?' − ':'−'):(i?' + ':''))+(Math.abs(t.w)!=1?Math.abs(t.w)+' × ':'')+(i||Math.abs(t.w)!=1||t.w<0?par(t.p):bp(t.p))).join(''));
+ let v=ts.map(t=>t.w*t.p);const show=a=>'= '+a.map((x,i)=>i?(x<0?' − ':' + ')+bp(Math.abs(x)):bp(x)).join('');
+ if(ts.some(t=>Math.abs(t.w)!=1||t.p<0))L.push(show(v));while(v.length>1){v=[v[0]+v[1],...v.slice(2)];L.push(show(v))}return L}
+
+function grade(q,a){const g=[];let slip='';
+ if(q.kind=='pick'){g.push(['The faster one',a.fast==q.fast,q.fast]);g.push(['Pays more at once',a.pay==q.pay,q.pay=='same'?'the same':q.pay]);if(!g[0][1])slip='queue';else if(!g[1][1])slip='row';return{ok:g.every(x=>x[1]),g,slip}}
+ const r=q.r,eq=(x,y)=>q.legs.every(i=>(x[i]||0)==(y[i]||0)),neg=Object.fromEntries(Object.entries(r.o).map(([k,v])=>[k,-v]));
+ const lo=eq(a.legs,r.o),so=a.t==r.t&&a.side==Math.sign(r.u);
+ g.push(['Legs',lo,q.legs.filter(i=>r.o[i]).map(i=>`${M[i]} ${sg(r.o[i])}`).join(', ')]);
+ g.push(['Shape',so,`${ls(r.u)} ${Math.abs(r.u)} ${nm(r.c)}, a ${r.t=='fly'||r.t=='leg'?(r.t=='leg'?'single leg':'fly'):r.t+' spread'}`]);
+ const p=a.p==null?null:a.p*2;let po=true;if(q.price){po=p!=null&&Math.abs(p-r.p)<1e-9;g.push(['Price',po,bp(r.p)+' bp'])}
+ if(!lo)slip=eq(a.legs,neg)?'signs':q.full&&eq(a.legs,q.full)?'full size':'legs';else if(!so)slip=a.t==r.t?'side':'shape';
+ else if(!po)slip=p==null?'no price':Math.abs(p+r.p)<1e-9?'price sign':r.p&&(Math.abs(p-r.p*100)<1e-6||Math.abs(p-r.p/100)<1e-6)?'units':q.sixP!=null&&(p==q.start[0].p-q.sixP||p==q.sixP-q.start[0].p)?'forgot 2 ×':'price';
+ return{ok:lo&&so&&po,g,slip}}
+const SLIP={signs:'All your signs are the other way round. Write what you had first, then the trade under it, then add the columns.','full size':'Those are the legs of a full size trade. It was half size, so half of yours stays.',legs:'One of the columns does not add up. Add month by month, see below.',side:'Right shape, wrong side. Look at the first month only: plus is long, minus is short.',shape:'The legs are right, the name is not. Two opposite legs are a spread, +1 −2 +1 is a fly.','price sign':'The number is right, the sign is not. Front minus back, always.',units:'Your answer is 100 times too big or too small. Put everything in bp first.','forgot 2 ×':'You used your 3 month once. In a half size fly it counts twice.','no price':'The price is missing.',price:'The position is right, the sum is not. One step per line, see below.',queue:'Look at the lots in front of you and the lots on the other side.',row:'Compare the spread you would build with its own row on the screen.'};
+self.trainer={make,grade,result,once,shape,pos,sumLines,trade,SP,LEG,FLY,M,KIND,LEVEL,legWays,flyWays,cutWays,bp};
+
+/* ---------- memory ---------- */
+let log=[];const KEY='position-trainer-v1';
+try{log=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(log.slice(-600)))}catch{}};
+const dayOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const push=()=>{};navigator.storage?.persist?.().catch(()=>{});
+
+/* ---------- which question next ---------- */
+const auto=()=>{const d=dayOf(Date.now());return d<'2027-01-18'?0:d<'2027-01-25'?1:d<'2027-02-01'?2:d<'2027-02-08'?3:d<'2027-02-22'?4:5};
+const $=i=>document.getElementById(i);let st={lv:'auto',done:0,miss:[]},q=null,a=null,t0=0,used=0,shut=false;
+const lv=()=>st.lv=='auto'?auto():+st.lv;
+const last=k=>log.filter(x=>x.kind==k).slice(-1)[0];
+function choose(){const L=LEVEL[lv()],i=st.done%5;
+ if(lv()>3)return i>2&&st.miss.length?st.miss.shift():one(L.k.filter(k=>k!=q?.kind));
+ if(i>2){if(st.miss.length)return st.miss.shift();const old=LEVEL.slice(0,lv()).flatMap(x=>x.k),weak=old.filter(k=>last(k)&&!last(k).ok);if(weak.length)return one(weak);if(old.length)return one(old)}
+ const f=L.k.filter(k=>k!=q?.kind);return i<L.k.length&&lv()==0?L.k[i]:one(f.length?f:L.k)}
+function next(kind){q=make(kind||choose());a={legs:{},t:'',side:0,p:null,raw:'',neg:false,fast:'',pay:''};used=0;t0=document.hidden?0:Date.now();shut=false;draw()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(t0){used+=Date.now()-t0;t0=0}}else if(!shut)t0=Date.now()});
+
+/* ---------- drawing ---------- */
+const press=(g,v,l,cur)=>`<button type="button" data-g="${g}" data-v="${v}" aria-pressed="${cur==v}">${l}</button>`;
+function draw(){
+ $('lvl').innerHTML=`<option value="auto">By date: ${LEVEL[auto()].n}</option>`+LEVEL.map((l,i)=>`<option value="${i}">${l.n}</option>`).join('');$('lvl').value=st.lv;
+ const i=st.done%5;$('count').textContent=`Position ${i+1} of 5. No clock runs on the screen.`;$('story').innerHTML=q.story;
+ const line=(c,f)=>{const w=q.S.row(c);return`<tr><td>${nm(c)}</td><td>${num(w.qb)}</td><td class="b">${f(w.bid)}</td><td class="a">${f(w.ask)}</td><td>${num(w.qa)}</td></tr>`};
+ $('screen').innerHTML='<thead><tr><th>Name</th><th>qBid</th><th>bid</th><th>ask</th><th>qAsk</th></tr></thead><tbody>'+q.legs.map(i=>line(LEG(i),px)).join('')+'<tr class="gap"><td colspan="5"></td></tr>'+q.rows.map(c=>line(c,bp)).join('')+'</tbody>';
+ $('out').hidden=true;form();history()}
+function form(){let h='';
+ if(q.kind=='pick'){h=`<fieldset><legend>Which one should fill faster?</legend><div class="row">${press('fast','above',M[q.i-1]+', above',a.fast)}${press('fast','below',M[q.i+1]+', below',a.fast)}</div></fieldset><fieldset><legend>Which one pays more at once, against its spread row?</legend><div class="row">${press('pay','above',M[q.i-1],a.pay)}${press('pay','below',M[q.i+1],a.pay)}${press('pay','same','the same',a.pay)}</div></fieldset>`}
+ else{h=`<fieldset><legend>1. The legs you hold</legend>${q.legs.map(i=>`<div class="leg"><span>${M[i]}</span><button type="button" data-leg="${i}" data-d="-1" aria-label="${M[i]} less">−</button><output id="leg${i}">${sg(a.legs[i]||0)}</output><button type="button" data-leg="${i}" data-d="1" aria-label="${M[i]} more">+</button></div>`).join('')}</fieldset>
+ <fieldset><legend>2. The shape</legend><div class="row" style="margin-bottom:8px">${press('side','1','long',a.side)}${press('side','-1','short',a.side)}</div><div class="row">${['leg','3 month','6 month','9 month','12 month','fly'].map(t=>press('t',t,t,a.t)).join('')}</div></fieldset>`;
+  if(q.price)h+=`<fieldset><legend><label for="price">3. Its price in bp</label></legend><div class="row"><button type="button" id="sign" aria-pressed="${a.neg}" aria-label="minus sign">−</button><input id="price" inputmode="decimal" autocomplete="off" placeholder="5,5" value="${a.raw}"><span class="small">Tap the minus for a negative price.</span></div></fieldset>`}
+ $('form').innerHTML=h+'<div class="row"><button class="go">Check</button><button type="button" id="skip">Show me</button></div><p id="need" class="small" role="status" style="margin-top:8px"></p>'}
+function read(){const s=a.raw.trim().replace(',','.').replace('−','-');if(!/^-?\d+(\.\d+)?$/.test(s))return null;const v=parseFloat(s);return a.neg?-Math.abs(v):v}
+$('form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||shut)return;
+ if(b.dataset.leg){const i=b.dataset.leg;a.legs[i]=(a.legs[i]||0)+b.dataset.d*q.step;$('leg'+i).textContent=sg(a.legs[i])}
+ else if(b.dataset.g){const g=b.dataset.g;a[g]=g=='side'?+b.dataset.v:b.dataset.v;for(const x of $('form').querySelectorAll(`[data-g=${g}]`))x.setAttribute('aria-pressed',x==b)}
+ else if(b.id=='sign'){a.neg=!a.neg;b.setAttribute('aria-pressed',a.neg)}
+ else if(b.id=='skip')finish(true)});
+$('form').addEventListener('input',e=>{if(e.target.id=='price')a.raw=e.target.value});
+$('form').addEventListener('submit',e=>{e.preventDefault();if(shut)return;a.p=read();
+ const miss=q.kind=='pick'?(!a.fast||!a.pay?'Answer both questions first.':''):!a.t||!a.side?'Choose long or short, and a shape.':q.price&&a.p==null?'Type a price, such as 5,5.':'';
+ if(miss){$('need').textContent=miss;return}finish(false)});
+function finish(shown){shut=true;if(t0){used+=Date.now()-t0;t0=0}
+ const g=shown?{ok:false,g:[],slip:'shown'}:grade(q,a),secs=Math.round(used/1000),now=Date.now();
+ log.push({id:now+'-'+rnd(1000,9999),at:now,day:dayOf(now),kind:q.kind,side:ls(q.n),ok:g.ok,slip:g.slip,secs,level:lv()+1});keep();push();
+ if(!g.ok)st.miss.push(q.kind);st.done++;st.res=[...(st.res||[]),{k:q.kind,ok:g.ok}].slice(-5);
+ result2(g,secs,shown);history();$('out').focus({preventScroll:true});$('out').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function result2(g,secs,shown){const end=st.done%5==0,aim=LEVEL[lv()].s;let h=`<p class="verdict ${g.ok?'ok':shown?'':'no'}">${g.ok?'Right.':shown?'This is how it goes.':'Not yet.'}</p>`;
+ if(!shown)h+='<ul>'+g.g.map(([n,o,v])=>`<li>${n}: <b class="${o?'ok':'no'}">${o?'right':'wrong'}</b>${o?', ':'. It is '}${v}</li>`).join('')+'</ul>';
+ if(SLIP[g.slip])h+=`<p>${SLIP[g.slip]}</p>`;
+ if(q.kind=='pick'){const A=q.ways[1],B=q.ways[2];h+=`<h2>The two checks</h2><ul><li>${A.you}: ${num(A.q[0])} lots ahead of you, ${num(A.q[1])} on the other side. ${eu(A.once)} at once.</li><li>${B.you}: ${num(B.q[0])} ahead, ${num(B.q[1])} on the other side. ${eu(B.once)} at once.</li></ul>`;
+  const hq=q.n>0?q.own.qb:q.own.qa,f=q.fast=='above'?A.you:B.you;h+=q.pay=='same'?`<p>The price is a tie, so the queue decides: ${f}.</p>`:q.pay==q.fast?`<p>Both checks say ${f}. Easy.</p>`:`<p>The two checks disagree. ${f} buys safety, the other one pays. Look at the queue your hammer guards: ${num(hq)} lots. If it is thick, take the price. If it is thin, take ${f}. That last rule is a rule of thumb.</p>`}
+ else{const T=[...q.start,...q.add],r=q.r;h+=`<h2>The legs, added up</h2><div class="scroll"><table style="max-width:560px"><tr><th></th>${q.legs.map(i=>`<th>${M[i]}</th>`).join('')}</tr>${T.map((t,i)=>{const o=pos([t]);return`<tr><td>${i<q.start.length?'you had':'you '+bs(t.n)}</td>${q.legs.map(j=>`<td>${o[j]?sg(o[j]):''}</td>`).join('')}</tr>`}).join('')}<tr><td><b>left</b></td>${q.legs.map(j=>`<td><b>${r.o[j]?sg(r.o[j]):'0'}</b></td>`).join('')}</tr></table></div>`;
+  if(q.price)h+=`<h2 class="sec">The price, one step per line</h2><ul class="sum">${sumLines(q).map(x=>`<li>${x}</li>`).join('')}</ul>`;if(q.note)h+=`<p class="sec">${q.note}</p>`}
+ if(q.ways.length){const k=q.ways[0].q;h+=`<h2 class="sec">The other ways, side by side</h2><div class="scroll"><table id="res"><tr><th>You trade</th><th>You hold</th><th>At, bp</th>${k?'<th>Ahead</th>':''}<th>At once</th></tr>${q.ways.map(w=>`<tr class="${w.you==q.me?'me':''}"><td>${w.t}</td><td>${w.hold}</td><td>${w.p}</td>${k?`<td>${num(w.q[0])}</td>`:''}<td>${eu(w.once)}</td></tr>`).join('')}</table></div><p class="small" style="margin-top:8px">At once: what you make if you close it right away at its own bid or ask.${k?' The exit pays only if it fills.':''}</p>`}
+ h+=`<p class="small">${shown?'':`Your time: ${secs} s. The aim at this level is ${aim} s, but right comes before fast. `}Position playbook, ${KIND[q.kind].page}.</p>`;
+ if(end){const m=[...new Set(st.res.filter(x=>!x.ok).map(x=>KIND[x.k].name))];h+=`<h2 class="sec">That was five. You are done for today.</h2><p>${m.length?'These come back next time: '+m.join(', ')+'.':'Nothing to repeat from this round.'}</p>`}
+ h+=`<div class="row"><button class="go" id="nx" type="button">${end?'Another five':'Next position'}</button><button type="button" id="again">Same kind again</button></div>`;
+ $('out').innerHTML=h;$('out').hidden=false}
+$('out').addEventListener('click',e=>{const i=e.target.id;if(i!='nx'&&i!='again')return;next(i=='again'?q.kind:null);scrollTo({top:0})});
+$('lvl').addEventListener('change',e=>{st.lv=e.target.value;next()});
+function history(){const seen=Object.keys(KIND).filter(k=>last(k)),bad=seen.filter(k=>!last(k).ok),slips={};for(const x of log.slice(-60))if(!x.ok&&SLIP[x.slip])slips[x.slip]=(slips[x.slip]||0)+1;const top=Object.entries(slips).sort((x,y)=>y[1]-x[1])[0];
+ $('log').innerHTML=!seen.length?'':`<h2>What to look at again</h2><p>${bad.length?bad.map(k=>KIND[k].name).join(', ')+'.':'Nothing right now. Your last answer of every kind was right.'}${top&&top[1]>1?` Your most common slip lately: ${({signs:'all signs flipped','full size':'full size instead of half','price sign':'the sign of the price',side:'long and short','forgot 2 ×':'forgetting the 2 ×',units:'bp against price units',legs:'adding up the legs',price:'the sum',shape:'the name of the shape',queue:'reading the queue',row:'price against the row','no price':'no price'})[top[0]]||top[0]}.`:''}</p><button type="button" id="copy">Copy my answers</button>`}
+
+/* copy the answers, to paste them into a notes session */
+$('log').addEventListener('click',async e=>{if(e.target.id!='copy')return;const L=log.slice(-60).map(x=>[x.day,KIND[x.kind]?.name,x.side,x.ok?'right':'wrong',x.slip,x.secs+' s'].join(' | ')).join('\n');
+ try{await navigator.clipboard.writeText('Position trainer, last answers\n'+L);e.target.textContent='Copied'}catch{const a=document.createElement('textarea');a.value=L;a.readOnly=true;a.rows=6;a.style.width='100%';$('log').append(a);a.select()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+next();
+}
+</script></body></html>
